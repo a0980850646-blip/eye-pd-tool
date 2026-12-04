@@ -167,7 +167,7 @@ input[type=range]{width:100%;height:40px;transform:scaleY(1.4);accent-color:var(
   <div class="read"><span class="big" id="lab">PD65 遠距</span><span class="ang" id="ang">內轉 0.0°</span></div>
   <p class="info" id="info"></p>
   <div class="mus">
-    <div class="m" id="mL"><div class="h"><b>內直肌</b><span id="tL">放鬆</span></div><div class="bar"><i></i></div></div>
+    <div class="m" id="mL"><div class="h"><b>外直肌</b><span id="tL">放鬆</span></div><div class="bar"><i></i></div></div>
     <div class="m" id="mK"><div class="h"><b>睫狀肌</b><span id="tK">放鬆</span></div><div class="bar"><i></i></div></div>
   </div>
   </div>
@@ -236,7 +236,7 @@ function render(){
   const pct=Math.round(Math.min(1,a/ILL_A[2])*100);
   // the muscles that actually contract: medial rectus (turning in) and ciliary muscle (focusing)
   const lvl=pct<12?'放鬆':pct<60?'中等':'收縮';
-  $('tL').textContent=lvl;
+  $('tL').textContent=lvl==='收縮'?'拉伸':lvl; // lateral rectus is stretched, ciliary muscle contracts
   const hue=Math.round(130*(1-pct/100)),col=`hsl(${hue} 80% 52%)`;
   const bar=document.querySelector('#mL i');
   bar.style.width=Math.max(pct,6)+'%';bar.style.background=col;
