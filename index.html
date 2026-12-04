@@ -57,12 +57,14 @@ h1{font-size:30px;line-height:1.2;font-weight:500;margin:4px 0 2px;letter-spacin
   <g id="musBot" class="eye"></g>
   <g id="gTop" class="eye">
     <image href="top_globe.webp" x="1800" y="134.5" width="1153" height="1200"/>
+    <image id="topLens" href="top_lens.webp" x="1800" y="134.5" width="1153" height="1200"/>
     <line x1="1790" y1="734.5" x2="2891" y2="734.5" stroke="#fff" stroke-width="4" stroke-dasharray="18 12" opacity=".9"/>
     <circle cx="1952" cy="734.5" r="16" fill="var(--red)" stroke="#fff" stroke-width="4"/>
     <circle cx="2421" cy="734.5" r="9" fill="#fff"/>
   </g>
   <g id="gBot" class="eye">
     <image href="bot_globe.webp" x="1800" y="1375.5" width="1153" height="1200"/>
+    <image id="botLens" href="bot_lens.webp" x="1800" y="1375.5" width="1153" height="1200"/>
     <line x1="1790" y1="1975.5" x2="2891" y2="1975.5" stroke="#fff" stroke-width="4" stroke-dasharray="18 12" opacity=".9"/>
     <circle cx="1952" cy="1975.5" r="16" fill="var(--red)" stroke="#fff" stroke-width="4"/>
     <circle cx="2421" cy="1975.5" r="9" fill="#fff"/>
@@ -87,7 +89,7 @@ button{font:inherit;font-size:24px;font-weight:500;min-height:68px;padding:10px 
 button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 button:focus-visible,input:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
 input[type=range]{width:100%;height:40px;transform:scaleY(1.4);accent-color:var(--red)}
-.mus{display:grid;gap:12px}
+.mus{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
 .m .h{display:flex;justify-content:space-between;align-items:baseline;font-size:20px}
 .m .h b{font-weight:500}.m .h span{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{height:14px;border-radius:7px;background:#222;overflow:hidden;margin-top:6px}
@@ -158,6 +160,7 @@ input[type=range]{width:100%;height:40px;transform:scaleY(1.4);accent-color:var(
   <p class="info" id="info"></p>
   <div class="mus">
     <div class="m" id="mL"><div class="h"><b>外直肌</b><span id="tL">完全放鬆</span></div><div class="bar"><i></i></div></div>
+    <div class="m" id="mK"><div class="h"><b>水晶體</b><span id="tK">放鬆</span></div><div class="bar"><i></i></div></div>
   </div>
   </div>
   <div class="colB">
@@ -179,9 +182,9 @@ input[type=range]{width:100%;height:40px;transform:scaleY(1.4);accent-color:var(
 {
 const CX=2421,R=469,TOP=734.5,BOT=1975.5,MID=(TOP+BOT)/2;
 const LINES=[
-  {name:'PD65 遠距',top:734.5,bot:1975.5,x0:0,info:'看 5 公尺以上：開車、看招牌、看電視。內、外直肌都放鬆，適合遠用眼鏡。'},
+  {name:'PD65 遠距',top:734.5,bot:1975.5,x0:0,info:'看 5 公尺以上：開車、看招牌、看電視。內、外直肌和水晶體都放鬆，適合遠用眼鏡。'},
   {name:'PD62 電腦',top:816.5,bot:1896.5,x0:541,info:'約 50–70 公分：電腦螢幕、辦公桌面。建議配電腦／中距離專用眼鏡。'},
-  {name:'PD60 近距',top:898.5,bot:1817.5,x0:963,info:'約 30–40 公分：手機、閱讀、做細活。建議配近用／閱讀眼鏡。'}];
+  {name:'PD60 近距',top:898.5,bot:1817.5,x0:963,info:'約 30–40 公分：手機、閱讀、做細活。水晶體變厚對焦，眼睛最費力，建議配近用／閱讀眼鏡。'}];
 const deg=r=>r*180/Math.PI,rad=d=>d*Math.PI/180;
 const SNAP=LINES.map(l=>deg(Math.asin(((l.top-TOP)+(BOT-l.bot))/2/R)));
 const $=id=>document.getElementById(id);
@@ -200,6 +203,12 @@ function render(){
   const bar=document.querySelector('#mL i');
   bar.style.width=Math.max(pct,6)+'%';bar.style.background=col;
   $('tL').style.color=col;
+  // accommodation: the lens thickens along the optical axis for near work
+  $('tK').textContent=pct<3?'放鬆':pct<35?'輕度調節':pct<75?'中度調節':'明顯調節';
+  const kb=document.querySelector('#mK i');kb.style.width=Math.max(pct,6)+'%';kb.style.background=col;$('tK').style.color=col;
+  const lx=2213.3,sx=1+.32*Math.min(1,t);
+  $('topLens').setAttribute('transform',`translate(${lx} ${TOP-7.5}) scale(${sx} 1) translate(${-lx} ${-(TOP-7.5)})`);
+  $('botLens').setAttribute('transform',`translate(${lx} ${BOT-7.5}) scale(${sx} 1) translate(${-lx} ${-(BOT-7.5)})`);
   rng.value=a.toFixed(1);
   ang.textContent=`內轉 ${a.toFixed(1)}°`;
   // which line does the pupil sit on
