@@ -51,6 +51,8 @@ h1{font-size:30px;line-height:1.2;font-weight:500;margin:4px 0 2px;letter-spacin
     <text x="138" y="2474"><tspan fill="#ff3b30">※</tspan>看近的度數不適用於看遠使用。</text>
     <text x="138" y="2608"><tspan fill="#ff3b30">※</tspan>錯誤的使用，會增加眼睛的疲勞度。</text>
   </g>
+  <g id="pdl"></g>
+  <g id="plane" opacity="0" pointer-events="none"></g>
   <g id="hl"></g>
   <defs id="defs"></defs>
   <g id="musTop" class="eye"></g>
@@ -58,16 +60,18 @@ h1{font-size:30px;line-height:1.2;font-weight:500;margin:4px 0 2px;letter-spacin
   <g id="gTop" class="eye">
     <image href="top_globe.webp" x="1800" y="134.5" width="1153" height="1200"/>
     <image id="topLens" href="top_lens.webp" x="1800" y="134.5" width="1153" height="1200"/>
-    <line x1="1790" y1="734.5" x2="2891" y2="734.5" stroke="#fff" stroke-width="4" stroke-dasharray="18 12" opacity=".9"/>
+    <line id="axT" x1="1790" y1="734.5" x2="2891" y2="734.5" stroke="#fff" stroke-width="4" stroke-dasharray="18 12" opacity=".9"/>
     <circle cx="1952" cy="734.5" r="16" fill="var(--red)" stroke="#fff" stroke-width="4"/>
     <circle cx="2421" cy="734.5" r="9" fill="#fff"/>
+    <circle class="pdot" cx="1483" cy="734.5" r="15" fill="#5ac8fa" stroke="#fff" stroke-width="4" opacity="0"/>
   </g>
   <g id="gBot" class="eye">
     <image href="bot_globe.webp" x="1800" y="1375.5" width="1153" height="1200"/>
     <image id="botLens" href="bot_lens.webp" x="1800" y="1375.5" width="1153" height="1200"/>
-    <line x1="1790" y1="1975.5" x2="2891" y2="1975.5" stroke="#fff" stroke-width="4" stroke-dasharray="18 12" opacity=".9"/>
+    <line id="axB" x1="1790" y1="1975.5" x2="2891" y2="1975.5" stroke="#fff" stroke-width="4" stroke-dasharray="18 12" opacity=".9"/>
     <circle cx="1952" cy="1975.5" r="16" fill="var(--red)" stroke="#fff" stroke-width="4"/>
     <circle cx="2421" cy="1975.5" r="9" fill="#fff"/>
+    <circle class="pdot" cx="1483" cy="1975.5" r="15" fill="#5ac8fa" stroke="#fff" stroke-width="4" opacity="0"/>
   </g>
   <g font-family="Noto Sans TC,sans-serif" font-size="72" font-weight="500" text-anchor="middle" pointer-events="none">
     <text x="2110" y="150" fill="#ffb3a8">外直肌</text>
@@ -97,7 +101,8 @@ input[type=range]{width:100%;height:40px;transform:scaleY(1.4);accent-color:var(
 #mL i{background:#2ecc5a}#mM i{background:linear-gradient(90deg,#c8102e,#ff3b30)}
 .info{font-size:18px;line-height:1.5;margin:0;padding:12px 16px;border-left:4px solid var(--red);background:#111;border-radius:0 10px 10px 0}
 .ends{display:flex;justify-content:space-between;font-size:17px;color:var(--mute);margin-top:-8px}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tools button{min-height:48px;font-size:19px}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#real[aria-pressed=true]{background:#0a84ff;border-color:#0a84ff}.tools button{min-height:48px;font-size:19px}
 .row button{min-height:56px}
 .note{font-size:15px;color:var(--mute);margin:0}
 .colA,.colB{display:grid;gap:inherit;align-content:center}
@@ -137,6 +142,7 @@ input[type=range]{width:100%;height:40px;transform:scaleY(1.4);accent-color:var(
   .sub{font-size:clamp(10px,3.8cqw,12px);line-height:1.4}
   .info{font-size:clamp(11px,4.4cqw,14px);line-height:1.45;padding:6px 10px;border-left-width:3px}
   .note{font-size:clamp(10px,3.8cqw,12px);line-height:1.4}.kb{display:none}
+  body.real .sub{display:none}
   .read{gap:2px 8px}.big{font-size:clamp(24px,11cqw,36px)}.ang{font-size:clamp(13px,5.5cqw,17px)}
   .m .h{font-size:clamp(14px,6cqw,18px)}.m .h span{font-size:clamp(14px,6cqw,18px)}.bar{height:8px;margin-top:3px}
   input[type=range]{height:26px;transform:none}
@@ -171,8 +177,8 @@ input[type=range]{width:100%;height:40px;transform:scaleY(1.4);accent-color:var(
     <button data-k="1">電腦<span class="sp"> </span>PD62</button>
     <button data-k="2">近距<span class="sp"> </span>PD60</button>
   </div>
-  <div class="tools"><button id="play" aria-pressed="false">自動展示</button><button id="fsb">全螢幕</button></div>
-  <p class="note">示意圖，角度與拉伸程度僅供教學展示。<span class="kb">鍵盤：方向鍵微調，1／2／3 切換。</span></p>
+  <div class="tools"><button id="real" aria-pressed="false">真實比例</button><button id="play" aria-pressed="false">自動展示</button><button id="fsb">全螢幕</button></div>
+  <p class="note" id="note"><span id="nt">示意圖：角度與拉伸程度已放大，方便教學。</span><span class="kb">鍵盤：方向鍵微調，1／2／3 切換。</span></p>
   </div>
 </div>
 <button class="exit" id="exit">結束全螢幕</button>
@@ -186,7 +192,31 @@ const LINES=[
   {name:'PD62 電腦',top:816.5,bot:1896.5,x0:541,info:'約 50–70 公分：電腦螢幕、辦公桌面。建議配電腦／中距離專用眼鏡。'},
   {name:'PD60 近距',top:898.5,bot:1817.5,x0:963,info:'約 30–40 公分：手機、閱讀、做細活。水晶體變厚對焦，眼睛最費力，建議配近用／閱讀眼鏡。'}];
 const deg=r=>r*180/Math.PI,rad=d=>d*Math.PI/180;
-const SNAP=LINES.map(l=>deg(Math.asin(((l.top-TOP)+(BOT-l.bot))/2/R)));
+// two scales: illustrated (poster spacing, pupil sits on the line) and real
+// (eye turns ~3° for a screen at 60 cm and ~5.4° for reading at 33 cm; the visual axis
+// meets the PD line at the spectacle plane, 12 mm in front of the cornea = x 1483)
+const PLANE=1483,ARM=CX-PLANE;
+const OFF_T=[0,82,164],OFF_B=[0,79,158],REAL_A=[0,3.0,5.4],REAL_OFF=REAL_A.map(x=>ARM*Math.tan(x*Math.PI/180));
+const ILL_A=[0,1,2].map(k=>Math.asin((OFF_T[k]+OFF_B[k])/2/R)*180/Math.PI);
+let mb=0; // 0 = illustrated, 1 = real
+const lerp=(x,y,f)=>x+(y-x)*f;
+const offT=k=>lerp(OFF_T[k],REAL_OFF[k],mb),offB=k=>lerp(OFF_B[k],REAL_OFF[k],mb);
+const angOf=k=>lerp(ILL_A[k],REAL_A[k],mb),MAXOF=()=>angOf(2);
+const SNAP={get 0(){return 0},get 1(){return angOf(1)},get 2(){return angOf(2)},forEach(f){[0,1,2].forEach(k=>f(angOf(k),k))}};
+const PDX=[null,{x0:541,x1:1849,xv:668.5,n:'PD62',s:'（電腦）'},{x0:963,x1:1919,xv:1114.5,n:'PD60',s:'（近距）'}];
+function drawPD(){
+  let h='';
+  for(const k of [1,2]){const L=PDX[k],yt=TOP+offT(k),yb=BOT-offB(k);
+    h+=`<line x1="${L.x0}" y1="${yt}" x2="${L.x1}" y2="${yt}" stroke="#fff" stroke-width="3.5" stroke-dasharray="11 7" opacity=".85"/>`+
+       `<line x1="${L.x0}" y1="${yb}" x2="${L.x1}" y2="${yb}" stroke="#fff" stroke-width="3.5" stroke-dasharray="11 7" opacity=".85"/>`+
+       `<line x1="${L.xv}" y1="${yt+8}" x2="${L.xv}" y2="${yb-8}" stroke="#a3bee1" stroke-width="3.5" stroke-dasharray="3 7"/>`+
+       `<path d="M${L.xv-7} ${yt+16}L${L.xv} ${yt+3}L${L.xv+7} ${yt+16}ZM${L.xv-7} ${yb-16}L${L.xv} ${yb-3}L${L.xv+7} ${yb-16}Z" fill="#a3bee1"/>`+
+       `<text x="${L.xv}" y="1396" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-size="72" font-weight="500" fill="#f62f2f">${L.n}</text>`+
+       `<text x="${L.xv}" y="1452" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-size="40" fill="#f62f2f">${L.s}</text>`;}
+  $('pdl').innerHTML=h;
+}
+function initPlane(){document.getElementById('plane').innerHTML=[TOP,BOT].map((cy,i)=>`<line x1="${PLANE}" y1="${cy-190}" x2="${PLANE}" y2="${cy+190}" stroke="#5ac8fa" stroke-width="5" stroke-dasharray="16 10"/>`+
+  `<text x="${PLANE}" y="${i?cy-215:cy+265}" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-size="56" font-weight="500" fill="#5ac8fa">鏡片位置</text>`).join('');}
 const $=id=>document.getElementById(id);
 const gT=$('gTop'),gB=$('gBot'),rng=$('rng'),lab=$('lab'),ang=$('ang'),hl=$('hl');
 const btns=[...document.querySelectorAll('button[data-k]')];
@@ -195,9 +225,12 @@ let a=0,anim=null;
 function render(){
   gT.setAttribute('transform',`rotate(${-a} ${CX} ${TOP})`);
   gB.setAttribute('transform',`rotate(${a} ${CX} ${BOT})`);
-  const t=Math.min(1.2,a/SNAP[2]);
+  const t=Math.min(1.2,a/ILL_A[2]); // physical deformation follows the real angle
+  drawPD();$('plane').setAttribute('opacity',mb);
+  for(const id of ['axT','axB'])$(id).setAttribute('x1',lerp(1790,1420,mb));
+  document.querySelectorAll('.pdot').forEach(d=>d.setAttribute('opacity',mb));
   for(const m of MS)deform(m,t);
-  const pct=Math.round(Math.min(1,a/SNAP[2])*100);
+  const pct=Math.round(Math.min(1,a/MAXOF())*100);
   $('tL').textContent=pct<3?'完全放鬆':pct<35?'輕度拉伸':pct<75?'中度拉伸':'明顯拉伸';
   const hue=Math.round(130*(1-pct/100)),col=`hsl(${hue} 80% 52%)`;
   const bar=document.querySelector('#mL i');
@@ -212,13 +245,13 @@ function render(){
   rng.value=a.toFixed(1);
   ang.textContent=`內轉 ${a.toFixed(1)}°`;
   // which line does the pupil sit on
-  const py=TOP+R*Math.sin(rad(a));
-  let k=-1;LINES.forEach((l,i)=>{if(Math.abs(py-l.top)<10)k=i});
+  const lever=lerp(R*Math.sin(rad(a)),ARM*Math.tan(rad(a)),mb);
+  let k=-1;[0,1,2].forEach(i=>{if(Math.abs(lever-(offT(i)+offB(i))/2)<lerp(10,6,mb))k=i});
   lab.textContent=k<0?'—':LINES[k].name;
   lab.style.color=k<0?'var(--mute)':'var(--red)';
   if(k>=0)$('info').textContent=LINES[k].info;
   btns.forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
-  hl.innerHTML=k<0?'':[LINES[k].top,LINES[k].bot].map(y=>
+  hl.innerHTML=k<0?'':[TOP+offT(k),BOT-offB(k)].map(y=>
     `<line x1="${LINES[k].x0}" y1="${y}" x2="1960" y2="${y}" stroke="#ff3b30" stroke-width="8" opacity=".85"/>`).join('');
 }
 // muscles are cut into thin slices along their length: the insertion end rides on the globe,
@@ -265,8 +298,19 @@ function deform(m,t){
   }
   m.wrap.style.filter=m.lat?`brightness(${(1+.16*t).toFixed(3)}) saturate(${(1-.3*t).toFixed(3)})`:`brightness(${(1-.12*t).toFixed(3)}) saturate(${(1+.3*t).toFixed(3)})`;
 }
-const MAX=+SNAP[2].toFixed(1);rng.max=MAX;
-function setA(v){a=Math.max(0,Math.min(MAX,+v));render()}
+rng.max=MAXOF().toFixed(1);
+function setA(v){a=Math.max(0,Math.min(+MAXOF().toFixed(1)+.001,+v));render()}
+// switch illustrated <-> real scale, keeping the same viewing distance
+function setMode(real){
+  stopPlay();cancelAnimationFrame(anim);
+  const f=a/MAXOF(),from=mb,to=real?1:0,t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
+  $('real').setAttribute('aria-pressed',real);document.body.classList.toggle('real',real);
+  $('nt').textContent=real?'真實比例：眼球只轉約 3–5°，鏡片光學中心內移，近用瞳距較小。':'示意圖：角度與拉伸程度已放大，方便教學。';
+  const step=n=>{const p=Math.min(1,(n-t0)/D),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    mb=lerp(from,to,e);rng.max=MAXOF().toFixed(1);a=f*MAXOF();render();if(p<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+$('real').addEventListener('click',()=>setMode(mb<.5));
 function tween(to,D=450){
   cancelAnimationFrame(anim);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){setA(to);return}
@@ -294,8 +338,9 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'){fs(false);return}
   if(/^[1-3]$|^Arrow/.test(e.key))stopPlay();
   if(e.key>='1'&&e.key<='3')tween(SNAP[+e.key-1]);
-  if(e.key==='ArrowUp'||e.key==='ArrowRight'){setA(a+0.5);e.preventDefault()}
-  if(e.key==='ArrowDown'||e.key==='ArrowLeft'){setA(a-0.5);e.preventDefault()}
+  const st=mb>.5?.2:.5;
+  if(e.key==='ArrowUp'||e.key==='ArrowRight'){setA(a+st);e.preventDefault()}
+  if(e.key==='ArrowDown'||e.key==='ArrowLeft'){setA(a-st);e.preventDefault()}
 });
 
 // drag to rotate: angle around the eye's centre
@@ -315,12 +360,12 @@ svg.addEventListener('pointermove',e=>{
   if(d>180)d-=360;if(d<-180)d+=360;
   let v=drag.a0+drag.sign*d;
   // gentle magnet to the three lines
-  SNAP.forEach(s=>{if(Math.abs(v-s)<0.6)v=s});
+  SNAP.forEach(s=>{if(Math.abs(v-s)<0.6*MAXOF()/ILL_A[2])v=s});
   setA(v);
 });
 const end=()=>{drag=null};
 svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
-render();
+initPlane();render();
 }
 </script>
 </body>
