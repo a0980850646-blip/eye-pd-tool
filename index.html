@@ -233,7 +233,7 @@ function render(){
   for(const id of ['axT','axB'])$(id).setAttribute('x1',lerp(1790,1420,mb));
   document.querySelectorAll('.pdot').forEach(d=>d.setAttribute('opacity',mb));
   for(const m of MS)deform(m,t);
-  const pct=Math.round(Math.min(1,a/MAXOF())*100);
+  const pct=Math.round(Math.min(1,a/ILL_A[2])*100);
   $('tL').textContent=pct<3?'完全放鬆':pct<35?'輕度拉伸':pct<75?'中度拉伸':'明顯拉伸';
   const hue=Math.round(130*(1-pct/100)),col=`hsl(${hue} 80% 52%)`;
   const bar=document.querySelector('#mL i');
@@ -304,18 +304,20 @@ function deform(m,t){
 rng.max=MAXOF().toFixed(1);
 function setA(v){a=Math.max(0,Math.min(+MAXOF().toFixed(1)+.001,+v));render()}
 // switch illustrated <-> real scale, keeping the same viewing distance
+let mAnim=null,mTo=0;
+function finishMode(){if(!mAnim)return;cancelAnimationFrame(mAnim);mAnim=null;const f=a/MAXOF();mb=mTo;rng.max=MAXOF().toFixed(1);a=Math.min(f*MAXOF(),MAXOF());render()}
 function setMode(real){
-  stopPlay();cancelAnimationFrame(anim);
-  const f=a/MAXOF(),from=mb,to=real?1:0,t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
+  stopPlay();cancelAnimationFrame(anim);finishMode();
+  const f=a/MAXOF(),from=mb,to=real?1:0;mTo=to;const t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
   $('real').setAttribute('aria-pressed',real);document.body.classList.toggle('real',real);
   $('nt').textContent=real?'真實比例：眼球只轉約 3–5°，鏡片光學中心內移，近用瞳距較小。':'示意圖：角度與拉伸程度已放大，方便教學。';
   const step=n=>{const p=Math.min(1,(n-t0)/D),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-    mb=lerp(from,to,e);rng.max=MAXOF().toFixed(1);a=f*MAXOF();render();if(p<1)anim=requestAnimationFrame(step)};
-  anim=requestAnimationFrame(step);
+    mb=lerp(from,to,e);rng.max=MAXOF().toFixed(1);a=f*MAXOF();render();if(p<1)mAnim=requestAnimationFrame(step);else{mAnim=null;mb=to;render()}};
+  mAnim=requestAnimationFrame(step);
 }
 $('real').addEventListener('click',()=>setMode(mb<.5));
 function tween(to,D=450){
-  cancelAnimationFrame(anim);
+  cancelAnimationFrame(anim);finishMode();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){setA(to);return}
   const from=a,t0=performance.now();
   const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);setA(from+(to-from)*e);if(p<1)anim=requestAnimationFrame(step)};
@@ -334,13 +336,13 @@ function fs(on){
 $('fsb').addEventListener('click',()=>fs(true));
 $('exit').addEventListener('click',()=>fs(false));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fs')});
-rng.addEventListener('input',()=>{stopPlay();cancelAnimationFrame(anim);setA(+rng.value)});
-btns.forEach((b,i)=>b.addEventListener('click',()=>{stopPlay();tween(SNAP[i])}));
+rng.addEventListener('input',()=>{stopPlay();cancelAnimationFrame(anim);finishMode();setA(+rng.value)});
+btns.forEach((b,i)=>b.addEventListener('click',()=>{stopPlay();finishMode();tween(SNAP[i])}));
 addEventListener('keydown',e=>{
   if(e.target===rng)return;
   if(e.key==='Escape'){fs(false);return}
   if(/^[1-3]$|^Arrow/.test(e.key))stopPlay();
-  if(e.key>='1'&&e.key<='3')tween(SNAP[+e.key-1]);
+  if(e.key>='1'&&e.key<='3')(finishMode(),tween(SNAP[+e.key-1]));
   const st=mb>.5?.2:.5;
   if(e.key==='ArrowUp'||e.key==='ArrowRight'){setA(a+st);e.preventDefault()}
   if(e.key==='ArrowDown'||e.key==='ArrowLeft'){setA(a-st);e.preventDefault()}
@@ -351,7 +353,7 @@ const svg=$('svg');
 function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 let drag=null;
 function start(e,cy,sign){
-  stopPlay();cancelAnimationFrame(anim);
+  stopPlay();cancelAnimationFrame(anim);finishMode();
   const p=pt(e);drag={cy,sign,ref:deg(Math.atan2(p.y-cy,p.x-CX)),a0:a};
   svg.setPointerCapture(e.pointerId);e.preventDefault();
 }
