@@ -55,6 +55,8 @@ h1{font-size:30px;line-height:1.2;font-weight:500;margin:4px 0 2px;letter-spacin
   <g id="plane" opacity="0" pointer-events="none"></g>
   <g id="hl"></g>
   <defs id="defs"></defs>
+  <g id="uT"><image href="top_under.webp" x="1800" y="134.5" width="1153" height="1200"/></g>
+  <g id="uB"><image href="bot_under.webp" x="1800" y="1375.5" width="1153" height="1200"/></g>
   <g id="musTop" class="eye"></g>
   <g id="musBot" class="eye"></g>
   <g id="gTop" class="eye">
@@ -225,6 +227,7 @@ let a=0,anim=null;
 function render(){
   gT.setAttribute('transform',`rotate(${-a} ${CX} ${TOP})`);
   gB.setAttribute('transform',`rotate(${a} ${CX} ${BOT})`);
+  $('uT').setAttribute('transform',`rotate(${-a} ${CX} ${TOP})`);$('uB').setAttribute('transform',`rotate(${a} ${CX} ${BOT})`);
   const t=Math.min(1.2,a/ILL_A[2]); // physical deformation follows the real angle
   drawPD();$('plane').setAttribute('opacity',mb);
   for(const id of ['axT','axB'])$(id).setAttribute('x1',lerp(1790,1420,mb));
