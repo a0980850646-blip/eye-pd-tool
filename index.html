@@ -236,7 +236,7 @@ function render(){
   const pct=Math.round(Math.min(1,a/ILL_A[2])*100);
   // the muscles that actually contract: medial rectus (turning in) and ciliary muscle (focusing)
   const lvl=pct<12?'放鬆':pct<60?'中等':'收縮';
-  $('tL').textContent=lvl==='收縮'?'拉伸':lvl; // lateral rectus is stretched, ciliary muscle contracts
+  $('tL').textContent=lvl==='收縮'?'拉伸':lvl==='中等'?'漸緊':lvl; // lateral rectus is stretched, ciliary muscle contracts
   const hue=Math.round(130*(1-pct/100)),col=`hsl(${hue} 80% 52%)`;
   const bar=document.querySelector('#mL i');
   bar.style.width=Math.max(pct,6)+'%';bar.style.background=col;
