@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>眼球轉動 PD 對照</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, store-demo ready
+   IDEA: the shop's own PD teaching board, made live
+   PICTURE: the two eyeballs from the poster, rotating together
+   COLOUR and TYPE: black board, white lines, poster red #ff3b30; Noto Sans TC
+   LAYOUT: board first, controls in one row beneath */
+:root{color-scheme:dark;--bg:#030101;--ink:#f2f2f2;--mute:#9a9a9a;--red:#ff3b30;--line:#2a2a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:flex;gap:28px;align-items:center;justify-content:center;min-height:100vh;padding:16px 24px}
+.wrap{height:calc(100vh - 32px);aspect-ratio:2953/2580;max-width:calc(100vw - 500px);flex:none}
+.side{width:420px;flex:none;display:grid;gap:12px;align-content:center}
+body.fs .side{display:none}body.fs .wrap{max-width:100vw;height:calc(100vh - 32px)}
+.exit{position:fixed;top:14px;right:14px;display:none;min-height:52px;font-size:19px;z-index:5;background:rgba(17,17,17,.85)}
+body.fs .exit{display:block}
+@media (orientation:portrait) and (max-width:900px){.app{flex-direction:column;min-height:0}.wrap{height:auto;width:100%;max-width:none}.side{width:100%}}
+h1{font-size:30px;line-height:1.2;font-weight:500;margin:4px 0 2px;letter-spacing:.04em}
+.sub{color:var(--mute);font-size:16px;margin:0}
+.board{position:relative;width:100%;height:100%;aspect-ratio:2953/2580;touch-action:none;user-select:none;-webkit-user-select:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%}
+.eye{cursor:grab}.eye:active{cursor:grabbing}
+</style>
+<div class="app">
+<div class="wrap">
+
+<div class="board" id="board">
+<svg id="svg" viewBox="0 80 2953 2580" aria-label="眼球與 PD 線">
+  <image href="bg.jpg" x="0" y="0" width="2953" height="2717"/>
+  <g font-family="Noto Sans TC,sans-serif" fill="#fff" font-size="90" font-weight="500" letter-spacing="28">
+    <text x="68" y="236">看遠時－內、外直肌處於完全放鬆</text>
+    <text x="68" y="432">看近時－內直肌收縮，外直肌拉伸</text>
+  </g>
+  <g id="hl"></g>
+  <defs id="defs"></defs>
+  <g id="musTop" class="eye"></g>
+  <g id="musBot" class="eye"></g>
+  <g id="gTop" class="eye">
+    <image href="top_globe.webp" x="1800" y="134.5" width="1153" height="1200"/>
+    <line x1="1790" y1="734.5" x2="2891" y2="734.5" stroke="#fff" stroke-width="4" stroke-dasharray="18 12" opacity=".9"/>
+    <circle cx="1952" cy="734.5" r="16" fill="var(--red)" stroke="#fff" stroke-width="4"/>
+    <circle cx="2421" cy="734.5" r="9" fill="#fff"/>
+  </g>
+  <g id="gBot" class="eye">
+    <image href="bot_globe.webp" x="1800" y="1375.5" width="1153" height="1200"/>
+    <line x1="1790" y1="1975.5" x2="2891" y2="1975.5" stroke="#fff" stroke-width="4" stroke-dasharray="18 12" opacity=".9"/>
+    <circle cx="1952" cy="1975.5" r="16" fill="var(--red)" stroke="#fff" stroke-width="4"/>
+    <circle cx="2421" cy="1975.5" r="9" fill="#fff"/>
+  </g>
+  <g font-family="Noto Sans TC,sans-serif" font-size="72" font-weight="500" text-anchor="middle" pointer-events="none">
+    <text x="2110" y="150" fill="#ffb3a8">外直肌</text>
+    <text x="2110" y="1378" fill="#fff">內直肌</text>
+    <path d="M2240 1318 L2320 1238 M2240 1356 L2320 1462" stroke="#fff" stroke-width="4" opacity=".7" fill="none"/>
+    <text x="2110" y="2640" fill="#ffb3a8">外直肌</text>
+  </g>
+</svg>
+</div>
+</div>
+
+<style>
+
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px}
+.big{font-size:52px;font-weight:700;line-height:1.05;color:var(--red);white-space:nowrap}
+.ang{font-size:22px;color:var(--mute);white-space:nowrap}
+.row{display:grid;gap:10px}
+button{font:inherit;font-size:24px;font-weight:500;min-height:68px;padding:10px 20px;border-radius:14px;border:1px solid #444;background:#111;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
+input[type=range]{width:100%;height:40px;transform:scaleY(1.4);accent-color:var(--red)}
+.mus{display:grid;gap:12px}
+.m .h{display:flex;justify-content:space-between;align-items:baseline;font-size:20px}
+.m .h b{font-weight:500}.m .h span{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:14px;border-radius:7px;background:#222;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;border-radius:7px}
+#mL i{background:#2ecc5a}#mM i{background:linear-gradient(90deg,#c8102e,#ff3b30)}
+.info{font-size:18px;line-height:1.5;margin:0;padding:12px 16px;border-left:4px solid var(--red);background:#111;border-radius:0 10px 10px 0}
+.ends{display:flex;justify-content:space-between;font-size:17px;color:var(--mute);margin-top:-8px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tools button{min-height:48px;font-size:19px}
+.row button{min-height:56px}
+.note{font-size:15px;color:var(--mute);margin:0}
+.colA,.colB{display:grid;gap:inherit;align-content:center}
+/* wide screens: one roomy column in a panel, sized to the free space beside the eyes */
+@media (min-aspect-ratio:2/1) and (min-width:1400px){
+  .side{width:min(580px,calc(100vw - (100vh - 32px)*1.145 - 150px));gap:clamp(8px,1.5vh,14px);padding:clamp(16px,2.6vh,26px) 30px;max-height:calc(100vh - 32px);background:#0b0b0b;border:1px solid #222;border-radius:22px}
+  .colA,.colB{gap:clamp(8px,1.5vh,14px)}
+  .colB{padding-top:clamp(8px,1.5vh,14px);border-top:1px solid #222}
+  h1{font-size:32px}.sub{font-size:16px}
+  .big{font-size:clamp(44px,7.4vh,62px)}.ang{font-size:24px}.info{font-size:18px}
+  .m .h{font-size:21px}.m .h span{font-size:23px}.bar{height:16px}
+  .row button{min-height:clamp(46px,6.8vh,58px);font-size:24px}.tools button{min-height:clamp(42px,5.8vh,50px);font-size:20px}
+  @media (max-height:820px){.sub{display:none}}
+  .note{font-size:15px}
+}
+/* laptops with short screens: tighten the single-column panel */
+@media (max-height:800px) and (min-height:521px) and (max-aspect-ratio:2/1){
+  .side{gap:9px}.sub{display:none}h1{font-size:26px}.big{font-size:44px}
+  .row button{min-height:50px;font-size:21px}.tools button{min-height:42px;font-size:17px}
+}
+/* phone in landscape: short screen, keep the eyes big and the panel compact */
+@media (max-height:520px) and (orientation:landscape){
+  .row .sp{display:block;height:0;overflow:hidden}
+  .app{gap:10px;padding:4px 10px;min-height:100vh}
+  .wrap{height:calc(100vh - 12px);max-width:calc(100vw - 250px);flex:none}
+  .side{flex:1 1 230px;width:auto;max-width:380px;gap:7px;container-type:inline-size}
+  .app{justify-content:space-evenly}
+  h1{font-size:clamp(15px,6.2cqw,20px);margin:0;line-height:1.25}
+  .sub{font-size:clamp(10px,3.8cqw,12px);line-height:1.4}
+  .info{font-size:clamp(11px,4.4cqw,14px);line-height:1.45;padding:6px 10px;border-left-width:3px}
+  .note{font-size:clamp(10px,3.8cqw,12px);line-height:1.4}.kb{display:none}
+  .read{gap:2px 8px}.big{font-size:clamp(24px,11cqw,36px)}.ang{font-size:clamp(13px,5.5cqw,17px)}
+  .m .h{font-size:clamp(14px,6cqw,18px)}.m .h span{font-size:clamp(14px,6cqw,18px)}.bar{height:8px;margin-top:3px}
+  input[type=range]{height:26px;transform:none}
+  .ends{font-size:12px;margin-top:-6px}
+  .row{grid-template-columns:repeat(3,1fr);gap:5px}
+  .row button{min-height:44px;font-size:clamp(13px,5.6cqw,17px);padding:4px 2px;border-radius:10px;line-height:1.2}
+  .tools{gap:5px}.tools button{min-height:36px;font-size:clamp(13px,5.6cqw,16px);padding:4px;border-radius:10px}
+  @media (max-height:360px){
+    .side{gap:4px}.colA,.colB{gap:4px}.big{font-size:clamp(20px,8.5cqw,28px)}.ang{font-size:12px}h1{font-size:14px}.sub{font-size:10px}.info{font-size:11px}.ends{display:none}
+    .info{padding:4px 8px}.m .h{font-size:13px}.m .h span{font-size:13px}
+    input[type=range]{height:22px}
+    .row button{min-height:38px;padding:2px}.tools button{min-height:32px}
+  }
+}
+</style>
+<div class="side">
+  <div class="colA">
+  <h1>眼球轉動 × PD 對照</h1>
+  <p class="sub">拖曳眼球或滑桿，兩眼同步轉動；紅點對到哪條線，就是該距離的 PD。</p>
+  <div class="read"><span class="big" id="lab">PD65 遠距</span><span class="ang" id="ang">內轉 0.0°</span></div>
+  <p class="info" id="info"></p>
+  <div class="mus">
+    <div class="m" id="mL"><div class="h"><b>外直肌</b><span id="tL">完全放鬆</span></div><div class="bar"><i></i></div></div>
+  </div>
+  </div>
+  <div class="colB">
+  <input type="range" id="rng" min="0" max="20.1" step="0.1" value="0" aria-label="眼球內轉角度">
+  <div class="ends"><span>← 看遠</span><span>看近 →</span></div>
+  <div class="row">
+    <button data-k="0">遠距<span class="sp"> </span>PD65</button>
+    <button data-k="1">電腦<span class="sp"> </span>PD62</button>
+    <button data-k="2">近距<span class="sp"> </span>PD60</button>
+  </div>
+  <div class="tools"><button id="play" aria-pressed="false">自動展示</button><button id="fsb">全螢幕</button></div>
+  <p class="note">示意圖，角度與拉伸程度僅供教學展示。<span class="kb">鍵盤：方向鍵微調，1／2／3 切換。</span></p>
+  </div>
+</div>
+<button class="exit" id="exit">結束全螢幕</button>
+</div>
+
+<script>
+{
+const CX=2421,R=469,TOP=734.5,BOT=1975.5,MID=(TOP+BOT)/2;
+const LINES=[
+  {name:'PD65 遠距',top:734.5,bot:1975.5,x0:0,info:'看 5 公尺以上：開車、看招牌、看電視。內、外直肌都放鬆，適合遠用眼鏡。'},
+  {name:'PD62 電腦',top:816.5,bot:1896.5,x0:541,info:'約 50–70 公分：電腦螢幕、辦公桌面。建議配電腦／中距離專用眼鏡。'},
+  {name:'PD60 近距',top:898.5,bot:1817.5,x0:963,info:'約 30–40 公分：手機、閱讀、做細活。建議配近用／閱讀眼鏡。'}];
+const deg=r=>r*180/Math.PI,rad=d=>d*Math.PI/180;
+const SNAP=LINES.map(l=>deg(Math.asin(((l.top-TOP)+(BOT-l.bot))/2/R)));
+const $=id=>document.getElementById(id);
+const gT=$('gTop'),gB=$('gBot'),rng=$('rng'),lab=$('lab'),ang=$('ang'),hl=$('hl');
+const btns=[...document.querySelectorAll('button[data-k]')];
+let a=0,anim=null;
+
+function render(){
+  gT.setAttribute('transform',`rotate(${-a} ${CX} ${TOP})`);
+  gB.setAttribute('transform',`rotate(${a} ${CX} ${BOT})`);
+  const t=Math.min(1.2,a/SNAP[2]);
+  for(const m of MS)deform(m,t);
+  const pct=Math.round(Math.min(1,a/SNAP[2])*100);
+  $('tL').textContent=pct<3?'完全放鬆':pct<35?'輕度拉伸':pct<75?'中度拉伸':'明顯拉伸';
+  const hue=Math.round(130*(1-pct/100)),col=`hsl(${hue} 80% 52%)`;
+  const bar=document.querySelector('#mL i');
+  bar.style.width=Math.max(pct,6)+'%';bar.style.background=col;
+  $('tL').style.color=col;
+  rng.value=a.toFixed(1);
+  ang.textContent=`內轉 ${a.toFixed(1)}°`;
+  // which line does the pupil sit on
+  const py=TOP+R*Math.sin(rad(a));
+  let k=-1;LINES.forEach((l,i)=>{if(Math.abs(py-l.top)<10)k=i});
+  lab.textContent=k<0?'—':LINES[k].name;
+  lab.style.color=k<0?'var(--mute)':'var(--red)';
+  if(k>=0)$('info').textContent=LINES[k].info;
+  btns.forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
+  hl.innerHTML=k<0?'':[LINES[k].top,LINES[k].bot].map(y=>
+    `<line x1="${LINES[k].x0}" y1="${y}" x2="1960" y2="${y}" stroke="#ff3b30" stroke-width="8" opacity=".85"/>`).join('');
+}
+// muscles are cut into thin slices along their length: the insertion end rides on the globe,
+// the origin end (back of the orbit) stays put, so the lateral rectus lengthens and thins
+// while the medial rectus shortens and its belly thickens.
+const CL={"top": {"up": {"x": [386.7, 398.9, 411.1, 423.3, 435.6, 447.8, 460.0, 472.2, 484.4, 496.7, 508.9, 521.1, 533.3, 545.6, 557.8, 570.0, 582.2, 594.4, 606.7, 618.9, 631.1, 643.3, 655.6, 667.8, 680.0, 692.2, 704.4, 716.7, 728.9, 741.1, 753.3, 765.6, 777.8, 790.0, 802.2, 814.4, 826.7, 838.9, 851.1, 863.3, 875.6, 887.8, 900.0, 912.2, 924.4, 936.7, 948.9, 961.1, 973.3], "y": [208.8, 207.5, 206.1, 204.7, 203.3, 201.8, 200.4, 198.9, 197.4, 195.8, 194.2, 192.6, 191.0, 189.4, 187.7, 186.0, 184.2, 182.5, 180.7, 178.9, 177.1, 175.2, 173.3, 171.4, 169.5, 167.5, 165.5, 163.5, 161.4, 159.4, 157.3, 155.1, 153.0, 150.8, 148.6, 146.4, 144.1, 141.8, 139.5, 137.2, 134.8, 132.4, 130.0, 127.6, 125.1, 122.6, 120.1, 117.6, 115.0]}, "dn": {"x": [423.3, 434.1, 444.9, 455.7, 466.5, 477.3, 488.1, 498.9, 509.7, 520.5, 531.3, 542.1, 552.9, 563.7, 574.5, 585.3, 596.1, 606.9, 617.7, 628.5, 639.3, 650.1, 660.9, 671.7, 682.5, 693.3, 704.1, 714.9, 725.7, 736.5, 747.3, 758.1, 768.9, 779.7, 790.5, 801.3, 812.1, 822.9, 833.7, 844.5, 855.3, 866.1, 876.9, 887.7, 898.5, 909.3, 920.1, 930.9, 941.7], "y": [1004.3, 1004.7, 1005.2, 1005.7, 1006.3, 1006.9, 1007.5, 1008.2, 1008.9, 1009.7, 1010.4, 1011.2, 1012.1, 1012.9, 1013.9, 1014.8, 1015.8, 1016.8, 1017.8, 1018.9, 1020.0, 1021.2, 1022.4, 1023.6, 1024.8, 1026.1, 1027.5, 1028.8, 1030.2, 1031.6, 1033.1, 1034.6, 1036.1, 1037.7, 1039.3, 1040.9, 1042.6, 1044.3, 1046.0, 1047.8, 1049.6, 1051.4, 1053.3, 1055.2, 1057.2, 1059.1, 1061.2, 1063.2, 1065.3]}}, "bot": {"up": {"x": [385.0, 397.3, 409.5, 421.8, 434.0, 446.3, 458.5, 470.8, 483.1, 495.3, 507.6, 519.8, 532.1, 544.3, 556.6, 568.9, 581.1, 593.4, 605.6, 617.9, 630.1, 642.4, 654.7, 666.9, 679.2, 691.4, 703.7, 715.9, 728.2, 740.5, 752.7, 765.0, 777.2, 789.5, 801.7, 814.0, 826.2, 838.5, 850.8, 863.0, 875.3, 887.5, 899.8, 912.0, 924.3, 936.6, 948.8, 961.1, 973.3], "y": [210.0, 208.5, 207.1, 205.6, 204.1, 202.5, 201.0, 199.4, 197.8, 196.2, 194.6, 192.9, 191.2, 189.5, 187.8, 186.0, 184.2, 182.4, 180.6, 178.8, 176.9, 175.0, 173.1, 171.2, 169.2, 167.2, 165.2, 163.2, 161.2, 159.1, 157.0, 154.9, 152.8, 150.6, 148.4, 146.2, 144.0, 141.7, 139.4, 137.2, 134.8, 132.5, 130.1, 127.8, 125.3, 122.9, 120.5, 118.0, 115.5]}, "dn": {"x": [423.3, 434.1, 444.9, 455.7, 466.5, 477.3, 488.1, 498.9, 509.7, 520.5, 531.3, 542.1, 552.9, 563.7, 574.5, 585.3, 596.1, 606.9, 617.7, 628.5, 639.3, 650.1, 660.9, 671.7, 682.5, 693.3, 704.1, 714.9, 725.7, 736.5, 747.3, 758.1, 768.9, 779.7, 790.5, 801.3, 812.1, 822.9, 833.7, 844.5, 855.3, 866.1, 876.9, 887.7, 898.5, 909.3, 920.1, 930.9, 941.7], "y": [1004.3, 1004.7, 1005.2, 1005.7, 1006.3, 1006.9, 1007.5, 1008.2, 1008.9, 1009.7, 1010.4, 1011.2, 1012.1, 1012.9, 1013.9, 1014.8, 1015.8, 1016.8, 1017.8, 1018.9, 1020.0, 1021.2, 1022.4, 1023.6, 1024.8, 1026.1, 1027.5, 1028.8, 1030.2, 1031.6, 1033.1, 1034.6, 1036.1, 1037.7, 1039.3, 1040.9, 1042.6, 1044.3, 1046.0, 1047.8, 1049.6, 1051.4, 1053.3, 1055.2, 1057.2, 1059.1, 1061.2, 1063.2, 1065.3]}}};
+const NS='http://www.w3.org/2000/svg',N=48;
+const MS=[];
+function build(eye,cy,sign,part,lat){
+  const c=CL[eye][part],x0=c.x[0],x1=c.x[N],ox=1800,oy=cy-600;
+  const wrap=document.createElementNS(NS,'g');
+  const P=c.x.map((x,j)=>[ox+x,oy+c.y[j]]);
+  const S=c.x.map(x=>(x-x0)/(x1-x0));
+  const sl=[];
+  for(let k=0;k<N;k++){
+    const id=`c${eye}${part}${k}`,cp=document.createElementNS(NS,'clipPath');cp.id=id;
+    const r=document.createElementNS(NS,'rect');
+    r.setAttribute('x',ox+c.x[k]-.9);r.setAttribute('width',c.x[k+1]-c.x[k]+1.8);r.setAttribute('y',oy);r.setAttribute('height',1200);
+    cp.append(r);$('defs').append(cp);
+    const g=document.createElementNS(NS,'g'),im=document.createElementNS(NS,'image');
+    im.setAttribute('href',`${eye}_${part}.webp`);im.setAttribute('x',ox);im.setAttribute('y',oy);
+    im.setAttribute('width',1153);im.setAttribute('height',1200);im.setAttribute('clip-path',`url(#${id})`);
+    g.append(im);wrap.append(g);sl.push(g);
+  }
+  $(eye==='top'?'musTop':'musBot').append(wrap);
+  MS.push({cy,sign,lat,P,S,sl,wrap});
+}
+build('top',TOP,-1,'up',true);build('top',TOP,-1,'dn',false);
+build('bot',BOT,1,'up',false);build('bot',BOT,1,'dn',true);
+function deform(m,t){
+  const th=rad(m.sign*a);
+  const D=m.P.map((p,j)=>{
+    const u=Math.max(0,Math.min(1,(m.S[j]-.12)/.88)),w=.5*(1+Math.cos(Math.PI*u)),q=th*w;
+    const dx=p[0]-CX,dy=p[1]-m.cy;
+    return[CX+dx*Math.cos(q)-dy*Math.sin(q),m.cy+dx*Math.sin(q)+dy*Math.cos(q)];
+  });
+  for(let k=0;k<N;k++){
+    const P0=m.P[k],P1=m.P[k+1],D0=D[k],D1=D[k+1];
+    const fp=deg(Math.atan2(P1[1]-P0[1],P1[0]-P0[0])),fd=deg(Math.atan2(D1[1]-D0[1],D1[0]-D0[0]));
+    const sx=Math.hypot(D1[0]-D0[0],D1[1]-D0[1])/Math.hypot(P1[0]-P0[0],P1[1]-P0[1]);
+    const belly=Math.sin(Math.PI*(m.S[k]+m.S[k+1])/2);
+    const sy=m.lat?1-.22*t*belly:1+.2*t*belly*belly; // scaled from the edge that lies on the globe
+    m.sl[k].setAttribute('transform',`translate(${D0[0].toFixed(2)} ${D0[1].toFixed(2)}) rotate(${fd.toFixed(3)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) rotate(${(-fp).toFixed(3)}) translate(${-P0[0]} ${-P0[1]})`);
+  }
+  m.wrap.style.filter=m.lat?`brightness(${(1+.16*t).toFixed(3)}) saturate(${(1-.3*t).toFixed(3)})`:`brightness(${(1-.12*t).toFixed(3)}) saturate(${(1+.3*t).toFixed(3)})`;
+}
+const MAX=+SNAP[2].toFixed(1);rng.max=MAX;
+function setA(v){a=Math.max(0,Math.min(MAX,+v));render()}
+function tween(to,D=450){
+  cancelAnimationFrame(anim);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){setA(to);return}
+  const from=a,t0=performance.now();
+  const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);setA(from+(to-from)*e);if(p<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+// autoplay: far → computer → near → computer, loop
+let timer=null,step=0;
+const SEQ=()=>[0,SNAP[1],SNAP[2],SNAP[1]];
+function stopPlay(){clearTimeout(timer);timer=null;$('play').setAttribute('aria-pressed','false');$('play').textContent='自動展示'}
+function next(){tween(SEQ()[step%4],1000);step++;timer=setTimeout(next,2800)}
+$('play').addEventListener('click',()=>{if(timer)stopPlay();else{$('play').setAttribute('aria-pressed','true');$('play').textContent='停止展示';step=0;next()}});
+function fs(on){
+  document.body.classList.toggle('fs',on);
+  try{if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+}
+$('fsb').addEventListener('click',()=>fs(true));
+$('exit').addEventListener('click',()=>fs(false));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fs')});
+rng.addEventListener('input',()=>{stopPlay();cancelAnimationFrame(anim);setA(+rng.value)});
+btns.forEach((b,i)=>b.addEventListener('click',()=>{stopPlay();tween(SNAP[i])}));
+addEventListener('keydown',e=>{
+  if(e.target===rng)return;
+  if(e.key==='Escape'){fs(false);return}
+  if(/^[1-3]$|^Arrow/.test(e.key))stopPlay();
+  if(e.key>='1'&&e.key<='3')tween(SNAP[+e.key-1]);
+  if(e.key==='ArrowUp'||e.key==='ArrowRight'){setA(a+0.5);e.preventDefault()}
+  if(e.key==='ArrowDown'||e.key==='ArrowLeft'){setA(a-0.5);e.preventDefault()}
+});
+
+// drag to rotate: angle around the eye's centre
+const svg=$('svg');
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+let drag=null;
+function start(e,cy,sign){
+  stopPlay();cancelAnimationFrame(anim);
+  const p=pt(e);drag={cy,sign,ref:deg(Math.atan2(p.y-cy,p.x-CX)),a0:a};
+  svg.setPointerCapture(e.pointerId);e.preventDefault();
+}
+gT.addEventListener('pointerdown',e=>start(e,TOP,-1));$('musTop').addEventListener('pointerdown',e=>start(e,TOP,-1));
+gB.addEventListener('pointerdown',e=>start(e,BOT,1));$('musBot').addEventListener('pointerdown',e=>start(e,BOT,1));
+svg.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=pt(e);
+  let d=deg(Math.atan2(p.y-drag.cy,p.x-CX))-drag.ref;
+  if(d>180)d-=360;if(d<-180)d+=360;
+  let v=drag.a0+drag.sign*d;
+  // gentle magnet to the three lines
+  SNAP.forEach(s=>{if(Math.abs(v-s)<0.6)v=s});
+  setA(v);
+});
+const end=()=>{drag=null};
+svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+render();
+}
+</script>
+</body>
+</html>
